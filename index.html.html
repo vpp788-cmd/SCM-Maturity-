@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCM Digital Maturity Assessment</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px;
+        }
+
+        .tab-button {
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 8px;
+            border: none;
+            background: white;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .tab-button:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-number {
+            background: rgba(0,0,0,0.1);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .tab-button.active .tab-number {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .tab-button.completed {
+            border-left: 4px solid #4ade80;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-title {
+            font-size: 2em;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .tab-description {
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 1.05em;
+        }
+
+        .question-block {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-label {
+            font-size: 1.1em;
+            color: #334155;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select:hover {
+            border-color: #cbd5e1;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .score-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .score-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-card .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .score-card .level {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 500px;
+        }
+
+        .domain-scores {
+            margin-top: 40px;
+        }
+
+        .domain-score-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .domain-score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .domain-name {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1.05em;
+        }
+
+        .domain-score-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .domain-bar {
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .domain-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .recommendations {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .recommendations h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .recommendations li {
+            padding: 8px 0;
+            color: #78350f;
+        }
+
+        .recommendations li:before {
+            content: "→ ";
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .roadmap {
+            margin-top: 40px;
+        }
+
+        .roadmap-phase {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .roadmap-phase h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .roadmap-items {
+            list-style: none;
+        }
+
+        .roadmap-items li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .roadmap-items li:last-child {
+            border-bottom: none;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .maturity-level-indicator {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .level-1 { background: #fee2e2; color: #991b1b; }
+        .level-2 { background: #fed7aa; color: #9a3412; }
+        .level-3 { background: #fef3c7; color: #92400e; }
+        .level-4 { background: #d1fae5; color: #065f46; }
+        .level-5 { background: #dbeafe; color: #1e40af; }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            .tab-button {
+                font-size: 0.9em;
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 SCM Digital Maturity Assessment</h1>
+            <p>Make-to-Stock Value Chain | Comprehensive Digital Capability Evaluation</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar" id="sidebar"></div>
+            <div class="content-area" id="contentArea"></div>
+        </div>
+    </div>
+
+    <script>
+        // Assessment Data Structure
+        const assessmentData = {
+            tabs: [
+                {
+                    id: 1,
+                    name: "SCM Strategy & Governance",
+                    description: "Assess digital alignment with business strategy and governance maturity",
+                    questions: [
+                        {
+                            id: "sg1",
+                            label: "SCM digital strategy alignment with corporate strategy",
+                            options: [
+                                { value: 1, text: "Manual / Ad-hoc" },
+                                { value: 2, text: "Defined" },
+                                { value: 3, text: "Digitally Aligned" },
+                                { value: 4, text: "Value-Driven" },
+                                { value: 5, text: "Strategic Competitive Advantage" }
+                            ]
+                        },
+                        {
+                            id: "sg2",
+                            label: "Governance model for digital SCM initiatives",
+                            options: [
+                                { value: 1, text: "None" },
+                                { value: 2, text: "IT-led" },
+                                { value: 3, text: "Business-led" },
+                                { value: 4, text: "Co-owned" },
+                                { value: 5, text: "Federated Center of Excellence" }
+                            ]
+                        },
+                        {
+                            id: "sg3",
+                            label: "KPI framework maturity",
+                            options: [
+                                { value: 1, text: "Lagging only" },
+                                { value: 2, text: "Basic KPIs" },
+                                { value: 3, text: "Integrated KPIs" },
+                                { value: 4, text: "Predictive KPIs" },
+                                { value: 5, text: "Value-based KPIs" }
+                            ]
+                        },
+                        {
+                            id: "sg4",
+                            label: "Digital transformation budget allocation",
+                            options: [
+                                { value: 1, text: "No dedicated budget" },
+                                { value: 2, text: "Project-based funding" },
+                                { value: 3, text: "Annual budget allocation" },
+                                { value: 4, text: "Strategic investment program" },
+                                { value: 5, text: "Continuous innovation fund" }
+                            ]
+                        },
+                        {
+                            id: "sg5",
+                            label: "Change management and capability building",
+                            options: [
+                                { value: 1, text: "Ad-hoc training" },
+                                { value: 2, text: "Structured training programs" },
+                                { value: 3, text: "Comprehensive change management" },
+                                { value: 4, text: "Culture of continuous learning" },
+                                { value: 5, text: "Innovation-driven learning ecosystem" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: "S&OP / IBP",
+                    description: "Evaluate maturity of cross-functional planning processes",
+                    questions: [
+                        {
+                            id: "sop1",
+                            label: "S&OP process maturity",
+                            options: [
+                                { value: 1, text: "Spreadsheet-based" },
+                                { value: 2, text: "System-assisted" },
+                                { value: 3, text: "Integrated" },
+                                { value: 4, text: "Scenario-based" },
+                                { value: 5, text: "AI-driven" }
+                            ]
+                        },
+                        {
+                            id: "sop2",
+                            label: "Demand-supply balancing approach",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "Rules-based" },
+                                { value: 3, text: "Constraint-based" },
+                                { value: 4, text: "Optimization-driven" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "sop3",
+                            label: "Executive visibility and decision cadence",
+                            options: [
+                                { value: 1, text: "Monthly" },
+                                { value: 2, text: "Periodic" },
+                                { value: 3, text: "Real-time dashboards" },
+                                { value: 4, text: "Predictive alerts" },
+                                { value: 5, text: "Prescriptive actions" }
+                            ]
+                        },
+                        {
+                            id: "sop4",
+                            label: "Cross-functional collaboration platform",
+                            options: [
+                                { value: 1, text: "Email-based" },
+                                { value: 2, text: "Shared spreadsheets" },
+                                { value: 3, text: "Collaboration tools" },
+                                { value: 4, text: "Integrated planning platform" },
+                                { value: 5, text: "AI-enabled collaborative ecosystem" }
+                            ]
+                        },
+                        {
+                            id: "sop5",
+                            label: "Financial integration in S&OP",
+                            options: [
+                                { value: 1, text: "Not integrated" },
+                                { value: 2, text: "Manual reconciliation" },
+                                { value: 3, text: "Integrated financial view" },
+                                { value: 4, text: "Real-time financial impact" },
+                                { value: 5, text: "Predictive financial optimization" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: "Supply Chain Planning",
+                    description: "Measure demand, supply, and network planning capabilities",
+                    questions: [
+                        {
+                            id: "scp1",
+                            label: "Demand forecasting approach",
+                            options: [
+                                { value: 1, text: "Historical average" },
+                                { value: 2, text: "Statistical" },
+                                { value: 3, text: "ML-assisted" },
+                                { value: 4, text: "AI-driven" },
+                                { value: 5, text: "Self-learning" }
+                            ]
+                        },
+                        {
+                            id: "scp2",
+                            label: "Planning horizon and granularity",
+                            options: [
+                                { value: 1, text: "Short-term only" },
+                                { value: 2, text: "Mid-term" },
+                                { value: 3, text: "Multi-horizon" },
+                                { value: 4, text: "End-to-end" },
+                                { value: 5, text: "Adaptive" }
+                            ]
+                        },
+                        {
+                            id: "scp3",
+                            label: "Network planning & simulation",
+                            options: [
+                                { value: 1, text: "Not available" },
+                                { value: 2, text: "Static" },
+                                { value: 3, text: "Scenario-based" },
+                                { value: 4, text: "Digital twin" },
+                                { value: 5, text: "Autonomous optimization" }
+                            ]
+                        },
+                        {
+                            id: "scp4",
+                            label: "Forecast accuracy measurement and improvement",
+                            options: [
+                                { value: 1, text: "Not measured" },
+                                { value: 2, text: "Basic MAPE tracking" },
+                                { value: 3, text: "Multi-metric analysis" },
+                                { value: 4, text: "Continuous improvement loops" },
+                                { value: 5, text: "AI-driven accuracy optimization" }
+                            ]
+                        },
+                        {
+                            id: "scp5",
+                            label: "External data integration (market, weather, events)",
+                            options: [
+                                { value: 1, text: "No external data" },
+                                { value: 2, text: "Manual inputs" },
+                                { value: 3, text: "Selected external feeds" },
+                                { value: 4, text: "Comprehensive external data" },
+                                { value: 5, text: "Real-time multi-source integration" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    name: "Production Planning & Scheduling",
+                    description: "Assess production planning digitalization and shop floor integration",
+                    questions: [
+                        {
+                            id: "pps1",
+                            label: "Production scheduling method",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "ERP-based" },
+                                { value: 3, text: "APS-based" },
+                                { value: 4, text: "Constraint optimization" },
+                                { value: 5, text: "AI-driven" }
+                            ]
+                        },
+                        {
+                            id: "pps2",
+                            label: "Integration with shop floor (MES)",
+                            options: [
+                                { value: 1, text: "None" },
+                                { value: 2, text: "Partial" },
+                                { value: 3, text: "Real-time" },
+                                { value: 4, text: "Closed-loop" },
+                                { value: 5, text: "Autonomous rescheduling" }
+                            ]
+                        },
+                        {
+                            id: "pps3",
+                            label: "Response to disruptions",
+                            options: [
+                                { value: 1, text: "Reactive" },
+                                { value: 2, text: "Rule-based" },
+                                { value: 3, text: "Predictive" },
+                                { value: 4, text: "Prescriptive" },
+                                { value: 5, text: "Self-correcting" }
+                            ]
+                        },
+                        {
+                            id: "pps4",
+                            label: "Capacity planning and optimization",
+                            options: [
+                                { value: 1, text: "Manual estimates" },
+                                { value: 2, text: "ERP capacity planning" },
+                                { value: 3, text: "Advanced planning system" },
+                                { value: 4, text: "Real-time capacity optimization" },
+                                { value: 5, text: "Predictive capacity management" }
+                            ]
+                        },
+                        {
+                            id: "pps5",
+                            label: "Quality integration in production planning",
+                            options: [
+                                { value: 1, text: "Not integrated" },
+                                { value: 2, text: "Manual quality checks" },
+                                { value: 3, text: "Quality data tracked" },
+                                { value: 4, text: "Predictive quality planning" },
+                                { value: 5, text: "AI-driven quality optimization" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    name: "Material Planning (MRP / DRP)",
+                    description: "Evaluate material availability and planning accuracy",
+                    questions: [
+                        {
+                            id: "mrp1",
+                            label: "Material planning system maturity",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "ERP MRP" },
+                                { value: 3, text: "Integrated MRP-DRP" },
+                                { value: 4, text: "Predictive" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "mrp2",
+                            label: "Supplier visibility for materials",
+                            options: [
+                                { value: 1, text: "None" },
+                                { value: 2, text: "Limited" },
+                                { value: 3, text: "Tier-1" },
+                                { value: 4, text: "Multi-tier" },
+                                { value: 5, text: "End-to-end" }
+                            ]
+                        },
+                        {
+                            id: "mrp3",
+                            label: "Inventory parameter optimization",
+                            options: [
+                                { value: 1, text: "Static" },
+                                { value: 2, text: "Periodic" },
+                                { value: 3, text: "Dynamic" },
+                                { value: 4, text: "AI-optimized" },
+                                { value: 5, text: "Self-tuning" }
+                            ]
+                        },
+                        {
+                            id: "mrp4",
+                            label: "Material requirement accuracy",
+                            options: [
+                                { value: 1, text: "Frequent stockouts/excess" },
+                                { value: 2, text: "Basic MRP run" },
+                                { value: 3, text: "Refined planning parameters" },
+                                { value: 4, text: "High accuracy with buffer optimization" },
+                                { value: 5, text: "Near-perfect AI-driven planning" }
+                            ]
+                        },
+                        {
+                            id: "mrp5",
+                            label: "Lead time management",
+                            options: [
+                                { value: 1, text: "Static lead times" },
+                                { value: 2, text: "Periodically updated" },
+                                { value: 3, text: "Dynamic lead times" },
+                                { value: 4, text: "Predictive lead time management" },
+                                { value: 5, text: "Real-time adaptive lead times" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 6,
+                    name: "Sourcing & Procurement",
+                    description: "Assess procurement digital maturity and supplier collaboration",
+                    questions: [
+                        {
+                            id: "sp1",
+                            label: "Procurement process automation",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "e-Procurement" },
+                                { value: 3, text: "Integrated" },
+                                { value: 4, text: "Intelligent sourcing" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "sp2",
+                            label: "Supplier risk and performance analytics",
+                            options: [
+                                { value: 1, text: "None" },
+                                { value: 2, text: "Scorecards" },
+                                { value: 3, text: "Trend-based" },
+                                { value: 4, text: "Predictive" },
+                                { value: 5, text: "Prescriptive" }
+                            ]
+                        },
+                        {
+                            id: "sp3",
+                            label: "Contract and compliance digitization",
+                            options: [
+                                { value: 1, text: "Paper-based" },
+                                { value: 2, text: "Digital repository" },
+                                { value: 3, text: "Workflow-enabled" },
+                                { value: 4, text: "AI-assisted" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "sp4",
+                            label: "Supplier collaboration and portal",
+                            options: [
+                                { value: 1, text: "Email-based" },
+                                { value: 2, text: "Basic portal" },
+                                { value: 3, text: "Integrated collaboration" },
+                                { value: 4, text: "Real-time data exchange" },
+                                { value: 5, text: "Blockchain-enabled ecosystem" }
+                            ]
+                        },
+                        {
+                            id: "sp5",
+                            label: "Spend analytics and optimization",
+                            options: [
+                                { value: 1, text: "No analytics" },
+                                { value: 2, text: "Basic spend reports" },
+                                { value: 3, text: "Category-wise analysis" },
+                                { value: 4, text: "Predictive spend optimization" },
+                                { value: 5, text: "AI-driven strategic sourcing" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 7,
+                    name: "Inventory & Warehouse Management",
+                    description: "Measure warehouse and inventory intelligence",
+                    questions: [
+                        {
+                            id: "iwm1",
+                            label: "Warehouse management system maturity",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "WMS" },
+                                { value: 3, text: "Integrated WMS-ERP" },
+                                { value: 4, text: "Smart WMS" },
+                                { value: 5, text: "Autonomous warehouse" }
+                            ]
+                        },
+                        {
+                            id: "iwm2",
+                            label: "Inventory visibility",
+                            options: [
+                                { value: 1, text: "Location-based" },
+                                { value: 2, text: "System-based" },
+                                { value: 3, text: "Real-time" },
+                                { value: 4, text: "Predictive" },
+                                { value: 5, text: "Self-balancing" }
+                            ]
+                        },
+                        {
+                            id: "iwm3",
+                            label: "Use of automation (RFID, AGVs, vision)",
+                            options: [
+                                { value: 1, text: "None" },
+                                { value: 2, text: "Limited" },
+                                { value: 3, text: "Moderate" },
+                                { value: 4, text: "Extensive" },
+                                { value: 5, text: "Fully autonomous" }
+                            ]
+                        },
+                        {
+                            id: "iwm4",
+                            label: "Inventory optimization and turnover",
+                            options: [
+                                { value: 1, text: "No optimization" },
+                                { value: 2, text: "Manual reviews" },
+                                { value: 3, text: "Periodic optimization" },
+                                { value: 4, text: "Dynamic inventory policies" },
+                                { value: 5, text: "AI-driven continuous optimization" }
+                            ]
+                        },
+                        {
+                            id: "iwm5",
+                            label: "Warehouse labor management",
+                            options: [
+                                { value: 1, text: "Manual scheduling" },
+                                { value: 2, text: "Basic LMS" },
+                                { value: 3, text: "Integrated labor management" },
+                                { value: 4, text: "Predictive labor planning" },
+                                { value: 5, text: "AI-optimized workforce" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 8,
+                    name: "Packaging, Distribution & Logistics",
+                    description: "Assess outbound supply chain effectiveness",
+                    questions: [
+                        {
+                            id: "pdl1",
+                            label: "Packaging planning digitization",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "ERP-based" },
+                                { value: 3, text: "Integrated" },
+                                { value: 4, text: "Predictive" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "pdl2",
+                            label: "Distribution planning approach",
+                            options: [
+                                { value: 1, text: "Static" },
+                                { value: 2, text: "Rule-based" },
+                                { value: 3, text: "Optimization-based" },
+                                { value: 4, text: "AI-driven" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "pdl3",
+                            label: "Transportation visibility",
+                            options: [
+                                { value: 1, text: "No tracking" },
+                                { value: 2, text: "Basic tracking" },
+                                { value: 3, text: "Real-time" },
+                                { value: 4, text: "Predictive ETA" },
+                                { value: 5, text: "Autonomous routing" }
+                            ]
+                        },
+                        {
+                            id: "pdl4",
+                            label: "Route optimization and fleet management",
+                            options: [
+                                { value: 1, text: "Manual route planning" },
+                                { value: 2, text: "Basic routing software" },
+                                { value: 3, text: "Dynamic route optimization" },
+                                { value: 4, text: "AI-powered predictive routing" },
+                                { value: 5, text: "Autonomous fleet orchestration" }
+                            ]
+                        },
+                        {
+                            id: "pdl5",
+                            label: "Last-mile delivery innovation",
+                            options: [
+                                { value: 1, text: "Traditional delivery" },
+                                { value: 2, text: "GPS tracking" },
+                                { value: 3, text: "Customer notifications" },
+                                { value: 4, text: "Dynamic delivery windows" },
+                                { value: 5, text: "Autonomous/drone delivery" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 9,
+                    name: "Sales, Order Fulfillment & Returns",
+                    description: "Evaluate customer-facing SCM maturity",
+                    questions: [
+                        {
+                            id: "sof1",
+                            label: "Order management integration",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "ERP-based" },
+                                { value: 3, text: "Integrated" },
+                                { value: 4, text: "Intelligent" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "sof2",
+                            label: "Perfect order measurement",
+                            options: [
+                                { value: 1, text: "Not measured" },
+                                { value: 2, text: "Basic" },
+                                { value: 3, text: "End-to-end" },
+                                { value: 4, text: "Predictive" },
+                                { value: 5, text: "Prescriptive" }
+                            ]
+                        },
+                        {
+                            id: "sof3",
+                            label: "Returns & reverse logistics digitization",
+                            options: [
+                                { value: 1, text: "Manual" },
+                                { value: 2, text: "System-based" },
+                                { value: 3, text: "Integrated" },
+                                { value: 4, text: "Analytics-driven" },
+                                { value: 5, text: "Autonomous" }
+                            ]
+                        },
+                        {
+                            id: "sof4",
+                            label: "Customer order visibility and experience",
+                            options: [
+                                { value: 1, text: "No visibility" },
+                                { value: 2, text: "Email confirmations" },
+                                { value: 3, text: "Order tracking portal" },
+                                { value: 4, text: "Real-time updates & proactive alerts" },
+                                { value: 5, text: "Personalized AI-driven experience" }
+                            ]
+                        },
+                        {
+                            id: "sof5",
+                            label: "Order promising and ATP/CTP capability",
+                            options: [
+                                { value: 1, text: "Static lead times" },
+                                { value: 2, text: "Basic ATP check" },
+                                { value: 3, text: "Multi-location ATP" },
+                                { value: 4, text: "CTP with constraints" },
+                                { value: 5, text: "Real-time AI-driven promising" }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // Benchmark Data
+        const benchmarks = {
+            global: {
+                "SCM Strategy & Governance": 3.4,
+                "S&OP / IBP": 3.2,
+                "Supply Chain Planning": 3.5,
+                "Production Planning & Scheduling": 3.3,
+                "Material Planning (MRP / DRP)": 3.1,
+                "Sourcing & Procurement": 3.4,
+                "Inventory & Warehouse Management": 3.6,
+                "Packaging, Distribution & Logistics": 3.3,
+                "Sales, Order Fulfillment & Returns": 3.2
+            },
+            national: {
+                "SCM Strategy & Governance": 2.8,
+                "S&OP / IBP": 2.6,
+                "Supply Chain Planning": 2.9,
+                "Production Planning & Scheduling": 2.7,
+                "Material Planning (MRP / DRP)": 2.5,
+                "Sourcing & Procurement": 2.8,
+                "Inventory & Warehouse Management": 3.0,
+                "Packaging, Distribution & Logistics": 2.7,
+                "Sales, Order Fulfillment & Returns": 2.6
+            },
+            bestInClass: {
+                "SCM Strategy & Governance": 4.5,
+                "S&OP / IBP": 4.3,
+                "Supply Chain Planning": 4.6,
+                "Production Planning & Scheduling": 4.4,
+                "Material Planning (MRP / DRP)": 4.2,
+                "Sourcing & Procurement": 4.5,
+                "Inventory & Warehouse Management": 4.7,
+                "Packaging, Distribution & Logistics": 4.4,
+                "Sales, Order Fulfillment & Returns": 4.3
+            }
+        };
+
+        // State Management
+        let currentTab = 1;
+        let responses = {};
+        let completedTabs = new Set();
+
+        // Initialize
+        function init() {
+            renderSidebar();
+            renderContent();
+            updateProgress();
+        }
+
+        // Render Sidebar
+        function renderSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            let html = '';
+
+            assessmentData.tabs.forEach(tab => {
+                const isActive = tab.id === currentTab;
+                const isCompleted = completedTabs.has(tab.id);
+                html += `
+                    <button class="tab-button ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}" 
+                            onclick="switchTab(${tab.id})">
+                        <div style="display: flex; align-items: center; flex: 1;">
+                            <span class="tab-number">${tab.id}</span>
+                            <span>${tab.name}</span>
+                        </div>
+                        ${isCompleted ? '✓' : ''}
+                    </button>
+                `;
+            });
+
+            sidebar.innerHTML = html;
+        }
+
+        // Render Content
+        function renderContent() {
+            const contentArea = document.getElementById('contentArea');
+            const tab = assessmentData.tabs.find(t => t.id === currentTab);
+
+            if (!tab) {
+                // Show results
+                renderResults();
+                return;
+            }
+
+            let html = `
+                <div class="tab-content active">
+                    <h2 class="tab-title">${tab.name}</h2>
+                    <p class="tab-description">${tab.description}</p>
+            `;
+
+            tab.questions.forEach(question => {
+                const savedValue = responses[question.id] || '';
+                html += `
+                    <div class="question-block">
+                        <div class="question-label">${question.label}</div>
+                        <select id="${question.id}" onchange="saveResponse('${question.id}', this.value)">
+                            <option value="">-- Select an option --</option>
+                            ${question.options.map(opt => 
+                                `<option value="${opt.value}" ${savedValue == opt.value ? 'selected' : ''}>${opt.text}</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+                `;
+            });
+
+            html += `
+                    <div class="navigation-buttons">
+                        <button class="btn btn-secondary" onclick="previousTab()" ${currentTab === 1 ? 'disabled' : ''}>
+                            ← Previous
+                        </button>
+                        <button class="btn btn-primary" onclick="nextTab()">
+                            ${currentTab === assessmentData.tabs.length ? 'View Results →' : 'Next →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            contentArea.innerHTML = html;
+        }
+
+        // Save Response
+        function saveResponse(questionId, value) {
+            responses[questionId] = parseInt(value);
+            checkTabCompletion();
+            updateProgress();
+        }
+
+        // Check if current tab is complete
+        function checkTabCompletion() {
+            const tab = assessmentData.tabs.find(t => t.id === currentTab);
+            const allAnswered = tab.questions.every(q => responses[q.id] !== undefined);
+            
+            if (allAnswered) {
+                completedTabs.add(currentTab);
+                renderSidebar();
+            }
+        }
+
+        // Update Progress
+        function updateProgress() {
+            const totalQuestions = assessmentData.tabs.reduce((sum, tab) => sum + tab.questions.length, 0);
+            const answeredQuestions = Object.keys(responses).length;
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Navigation
+        function switchTab(tabId) {
+            currentTab = tabId;
+            renderSidebar();
+            renderContent();
+            window.scrollTo(0, 0);
+        }
+
+        function previousTab() {
+            if (currentTab > 1) {
+                currentTab--;
+                renderSidebar();
+                renderContent();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function nextTab() {
+            if (currentTab < assessmentData.tabs.length) {
+                currentTab++;
+                renderSidebar();
+                renderContent();
+                window.scrollTo(0, 0);
+            } else {
+                // Show results
+                currentTab = null;
+                renderResults();
+            }
+        }
+
+        // Calculate Results
+        function calculateResults() {
+            const domainScores = {};
+            let totalScore = 0;
+            let totalQuestions = 0;
+
+            assessmentData.tabs.forEach(tab => {
+                let tabScore = 0;
+                let tabQuestions = 0;
+
+                tab.questions.forEach(q => {
+                    if (responses[q.id]) {
+                        tabScore += responses[q.id];
+                        tabQuestions++;
+                    }
+                });
+
+                const avgScore = tabQuestions > 0 ? tabScore / tabQuestions : 0;
+                domainScores[tab.name] = avgScore;
+                totalScore += tabScore;
+                totalQuestions += tabQuestions;
+            });
+
+            const overallScore = totalQuestions > 0 ? totalScore / totalQuestions : 0;
+
+            return { domainScores, overallScore };
+        }
+
+        // Get Maturity Level
+        function getMaturityLevel(score) {
+            if (score >= 4.5) return { level: 5, name: "Autonomous / Adaptive" };
+            if (score >= 3.5) return { level: 4, name: "Intelligent" };
+            if (score >= 2.5) return { level: 3, name: "Integrated" };
+            if (score >= 1.5) return { level: 2, name: "Digitized" };
+            return { level: 1, name: "Initial / Manual" };
+        }
+
+        // Generate Recommendations
+        function generateRecommendations(domainScores) {
+            const recommendations = [];
+            
+            Object.entries(domainScores).forEach(([domain, score]) => {
+                if (score < 2.5) {
+                    recommendations.push(`${domain}: Prioritize foundational digitization and system integration`);
+                } else if (score < 3.5) {
+                    recommendations.push(`${domain}: Focus on advanced analytics and process optimization`);
+                } else if (score < 4.5) {
+                    recommendations.push(`${domain}: Implement AI/ML capabilities and predictive analytics`);
+                }
+            });
+
+            return recommendations;
+        }
+
+        // Generate Roadmap
+        function generateRoadmap(domainScores) {
+            const shortTerm = [];
+            const midTerm = [];
+            const longTerm = [];
+
+            Object.entries(domainScores).forEach(([domain, score]) => {
+                if (score < 2.0) {
+                    shortTerm.push(`Implement basic digitization in ${domain}`);
+                } else if (score < 3.0) {
+                    midTerm.push(`Integrate systems and enable real-time visibility in ${domain}`);
+                } else if (score < 4.0) {
+                    longTerm.push(`Deploy AI/ML and autonomous capabilities in ${domain}`);
+                }
+            });
+
+            return { shortTerm, midTerm, longTerm };
+        }
+
+        // Render Results
+        function renderResults() {
+            const { domainScores, overallScore } = calculateResults();
+            const maturityLevel = getMaturityLevel(overallScore);
+            const recommendations = generateRecommendations(domainScores);
+            const roadmap = generateRoadmap(domainScores);
+
+            const contentArea = document.getElementById('contentArea');
+            
+            let html = `
+                <div class="results-section active">
+                    <h2 class="tab-title">📊 Assessment Results</h2>
+                    
+                    <div class="score-cards">
+                        <div class="score-card">
+                            <h3>Overall Maturity Score</h3>
+                            <div class="score">${overallScore.toFixed(2)}</div>
+                            <div class="level">Level ${maturityLevel.level}: ${maturityLevel.name}</div>
+                        </div>
+                        <div class="score-card">
+                            <h3>Global Benchmark</h3>
+                            <div class="score">3.35</div>
+                            <div class="level">Gap: ${(overallScore - 3.35).toFixed(2)}</div>
+                        </div>
+                        <div class="score-card">
+                            <h3>National Benchmark</h3>
+                            <div class="score">2.73</div>
+                            <div class="level">Gap: ${(overallScore - 2.73).toFixed(2)}</div>
+                        </div>
+                        <div class="score-card">
+                            <h3>Best-in-Class</h3>
+                            <div class="score">4.43</div>
+                            <div class="level">Gap: ${(overallScore - 4.43).toFixed(2)}</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px;">Maturity Radar - Benchmark Comparison</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="domain-scores">
+                        <h3 style="margin-bottom: 20px;">Domain-wise Maturity Scores</h3>
+                        ${Object.entries(domainScores).map(([domain, score]) => {
+                            const level = getMaturityLevel(score);
+                            return `
+                                <div class="domain-score-item">
+                                    <div class="domain-score-header">
+                                        <span class="domain-name">${domain}</span>
+                                        <span class="domain-score-value">${score.toFixed(2)}</span>
+                                    </div>
+                                    <div class="domain-bar">
+                                        <div class="domain-bar-fill" style="width: ${(score/5)*100}%">
+                                            ${level.name}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${recommendations.length > 0 ? `
+                        <div class="recommendations">
+                            <h3>🎯 Key Improvement Objectives</h3>
+                            <ul>
+                                ${recommendations.map(r => `<li>${r}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+
+                    <div class="roadmap">
+                        <h3 style="margin-bottom: 20px;">📅 Transformation Roadmap</h3>
+                        
+                        ${roadmap.shortTerm.length > 0 ? `
+                            <div class="roadmap-phase">
+                                <h4>Short Term (0-6 months)</h4>
+                                <ul class="roadmap-items">
+                                    ${roadmap.shortTerm.map(item => `<li>${item}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+
+                        ${roadmap.midTerm.length > 0 ? `
+                            <div class="roadmap-phase">
+                                <h4>Mid Term (6-18 months)</h4>
+                                <ul class="roadmap-items">
+                                    ${roadmap.midTerm.map(item => `<li>${item}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+
+                        ${roadmap.longTerm.length > 0 ? `
+                            <div class="roadmap-phase">
+                                <h4>Long Term (18+ months)</h4>
+                                <ul class="roadmap-items">
+                                    ${roadmap.longTerm.map(item => `<li>${item}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="export-buttons">
+                        <button class="btn btn-primary" onclick="window.print()">📄 Export PDF Report</button>
+                        <button class="btn btn-primary" onclick="exportToExcel()">📊 Export to Excel</button>
+                        <button class="btn btn-secondary" onclick="resetAssessment()">🔄 Start New Assessment</button>
+                    </div>
+                </div>
+            `;
+
+            contentArea.innerHTML = html;
+
+            // Render Radar Chart
+            renderRadarChart(domainScores);
+        }
+
+        // Render Radar Chart
+        function renderRadarChart(domainScores) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            const labels = Object.keys(domainScores);
+            const currentData = Object.values(domainScores);
+            const globalData = labels.map(label => benchmarks.global[label]);
+            const nationalData = labels.map(label => benchmarks.national[label]);
+            const bestInClassData = labels.map(label => benchmarks.bestInClass[label]);
+
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Your Organization',
+                            data: currentData,
+                            backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 3,
+                            pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(102, 126, 234, 1)',
+                            pointRadius: 5
+                        },
+                        {
+                            label: 'Global Benchmark',
+                            data: globalData,
+                            backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                            borderColor: 'rgba(74, 222, 128, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(74, 222, 128, 1)',
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'National Benchmark',
+                            data: nationalData,
+                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            borderColor: 'rgba(251, 191, 36, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(251, 191, 36, 1)',
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Best-in-Class',
+                            data: bestInClassData,
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 13
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.r.toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const { domainScores, overallScore } = calculateResults();
+            
+            let csv = 'Domain,Your Score,Global Benchmark,National Benchmark,Best-in-Class,Gap to Best\n';
+            
+            Object.entries(domainScores).forEach(([domain, score]) => {
+                const global = benchmarks.global[domain];
+                const national = benchmarks.national[domain];
+                const bestInClass = benchmarks.bestInClass[domain];
+                const gap = (bestInClass - score).toFixed(2);
+                
+                csv += `"${domain}",${score.toFixed(2)},${global},${national},${bestInClass},${gap}\n`;
+            });
+            
+            csv += `\nOverall Score,${overallScore.toFixed(2)}\n`;
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'SCM_Maturity_Assessment_Results.csv';
+            a.click();
+        }
+
+        // Reset Assessment
+        function resetAssessment() {
+            if (confirm('Are you sure you want to start a new assessment? All current responses will be lost.')) {
+                responses = {};
+                completedTabs = new Set();
+                currentTab = 1;
+                init();
+            }
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
